@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RP Countries — Countryballs Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Переменные и сброс ===== */
+        :root {
+            --paper: #fdf6e3;
+            --paper-dark: #f0e6cc;
+            --ink: #2b2b2b;
+            --accent: #e63946;
+            --accent2: #1d3557;
+            --shadow: rgba(0, 0, 0, 0.18);
+            --card-bg: #ffffff;
+            --card-border: #2b2b2b;
+            --bg-canvas-opacity: 0.35;
+        }
+
+        [data-theme="dark"] {
+            --paper: #12121c;
+            --paper-dark: #0b0b12;
+            --ink: #eaeaf5;
+            --accent: #ff6b6b;
+            --accent2: #89b4fa;
+            --shadow: rgba(0, 0, 0, 0.65);
+            --card-bg: #1e1e2e;
+            --card-border: #eaeaf5;
+            --bg-canvas-opacity: 0.55;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Comic Neue', 'Patrick Hand', cursive, sans-serif;
+            background-color: var(--paper);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background-color 0.4s, color 0.4s;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== Анимированный фон с кантриболами ===== */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: var(--bg-canvas-opacity);
+            transition: opacity 0.4s;
+        }
+
+        /* Мягкое затемнение/градиент поверх canvas для читаемости */
+        .bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 50% 0%, transparent 0%, var(--paper) 85%),
+                linear-gradient(180deg, transparent 0%, var(--paper) 100%);
+            opacity: 0.75;
+            transition: background 0.4s;
+        }
+
+        /* Весь контент выше фона */
+        .theme-toggle,
+        .easter-egg,
+        .container,
+        .toast {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ===== Переключатель темы ===== */
+        .theme-toggle {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 100;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 3px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--ink);
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 3px 3px 0 var(--shadow);
+            transition: transform 0.15s, box-shadow 0.15s, background 0.4s, border-color 0.4s;
+        }
+        .theme-toggle:hover {
+            transform: rotate(20deg) scale(1.1);
+        }
+        .theme-toggle:active {
+            transform: scale(0.92);
+            box-shadow: 1px 1px 0 var(--shadow);
+        }
+
+        /* ===== Контейнер ===== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== Шапка ===== */
+        header {
+            text-align: center;
+            padding: 20px 10px 10px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Patrick Hand', cursive;
+            font-size: clamp(2rem, 6vw, 3.6rem);
+            line-height: 1.1;
+            color: var(--ink);
+            text-shadow: 3px 3px 0 var(--accent), 6px 6px 0 rgba(0, 0, 0, 0.25);
+            letter-spacing: 1px;
+            transition: color 0.4s, text-shadow 0.4s;
+        }
+        h1 .ball {
+            display: inline-block;
+            animation: bounce 1.6s infinite;
+        }
+        h1 .ball:nth-child(2) { animation-delay: 0.2s; }
+        h1 .ball:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-14px); }
+        }
+
+        .subtitle {
+            font-family: 'Comic Neue', cursive;
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: var(--accent2);
+            margin-top: 14px;
+            font-weight: 700;
+            transition: color 0.4s;
+        }
+
+        /* ===== Кантриболы-декор ===== */
+        .ball-parade {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 30px 0 10px;
+        }
+
+        .cball {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid var(--card-border);
+            position: relative;
+            cursor: pointer;
+            box-shadow: 3px 4px 0 var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.4s;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .cball:hover {
+            transform: translateY(-8px) rotate(-6deg);
+            box-shadow: 5px 8px 0 var(--shadow);
+        }
+        .cball:active {
+            transform: scale(0.9);
+        }
+        .cball::after {
+            content: '';
+            position: absolute;
+            top: 38%;
+            left: 22%;
+            width: 12px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #000;
+            box-shadow: 30px 0 0 -2px #fff, 30px 0 0 0 #000;
+            z-index: 3;
+        }
+        .cball::before {
+            content: '';
+            position: absolute;
+            top: 43%;
+            left: 27%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #000;
+            z-index: 4;
+            box-shadow: 30px 0 0 0 #000;
+        }
+
+        /* Цвета кантриболов */
+        .cb-russia {
+            background: linear-gradient(#fff 0 33%, #0039a6 33% 66%, #d52b1e 66% 100%);
+        }
+        .cb-usa {
+            background: repeating-linear-gradient(#b22234 0 8px, #fff 8px 16px);
+        }
+        .cb-usa .canton {
+            position: absolute;
+            top: 0; left: 0;
+            width: 55%; height: 50%;
+            background: #3c3b6e;
+            z-index: 2;
+        }
+        .cb-germany {
+            background: linear-gradient(#000 0 33%, #dd0000 33% 66%, #ffce00 66% 100%);
+        }
+        .cb-france {
+            background: linear-gradient(90deg, #002395 0 33%, #fff 33% 66%, #ed2939 66% 100%);
+        }
+        .cb-italy {
+            background: linear-gradient(90deg, #009246 0 33%, #fff 33% 66%, #ce2b37 66% 100%);
+        }
+        .cb-uk {
+            background:
+                linear-gradient(90deg, transparent 40%, #fff 40% 46%, #cf142b 46% 54%, #fff 54% 60%, transparent 60%),
+                linear-gradient(0deg, transparent 40%, #fff 40% 46%, #cf142b 46% 54%, #fff 54% 60%, transparent 60%),
+                #012169;
+        }
+
+        /* ===== Основная сетка ===== */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        /* ===== Карточки ===== */
+        .card {
+            background: var(--card-bg);
+            border: 3px solid var(--card-border);
+            border-radius: 18px 22px 20px 24px / 20px 18px 24px 18px;
+            padding: 26px;
+            box-shadow: 6px 7px 0 var(--shadow);
+            transition: transform 0.25s, box-shadow 0.25s, background 0.4s, border-color 0.4s;
+            backdrop-filter: blur(4px);
+        }
+        .card:hover {
+            transform: translate(-3px, -3px) rotate(-0.4deg);
+            box-shadow: 10px 11px 0 var(--shadow);
+        }
+
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .card h2 {
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.7rem;
+            color: var(--accent);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.4s;
+        }
+        .card h2 .icon {
+            font-size: 1.4rem;
+        }
+
+        .card p {
+            font-size: 1.05rem;
+            line-height: 1.75;
+            margin-bottom: 14px;
+            color: var(--ink);
+            transition: color 0.4s;
+        }
+
+        .card p strong {
+            color: var(--accent2);
+        }
+
+        /* ===== Кнопка игры ===== */
+        .game-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 15px 36px;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: 3px solid var(--card-border);
+            border-radius: 50px 45px 50px 45px / 45px 50px 45px 50px;
+            box-shadow: 5px 5px 0 var(--shadow);
+            transition: transform 0.15s, box-shadow 0.15s, background 0.3s, border-color 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .game-link::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 100%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+            transition: left 0.6s;
+        }
+        .game-link:hover {
+            transform: translate(-3px, -3px);
+            box-shadow: 8px 8px 0 var(--shadow);
+            background: #ff4757;
+        }
+        .game-link:hover::after {
+            left: 120%;
+        }
+        .game-link:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--shadow);
+        }
+
+        /* ===== Discord ===== */
+        .discord-section {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .discord-section h2 {
+            color: #5865F2;
+            justify-content: center;
+        }
+        [data-theme="dark"] .discord-section h2 {
+            color: #7289da;
+        }
+
+        .discord-widget {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid var(--card-border);
+            box-shadow: 5px 6px 0 var(--shadow);
+            transition: box-shadow 0.25s, transform 0.25s, border-color 0.4s;
+            line-height: 0;
+        }
+        .discord-widget:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 9px 0 var(--shadow);
+        }
+        .discord-widget iframe {
+            display: block;
+        }
+
+        /* ===== Футер ===== */
+        footer {
+            margin-top: 45px;
+            text-align: center;
+            color: var(--ink);
+            opacity: 0.7;
+            font-size: 0.95rem;
+            padding: 20px 0;
+            border-top: 2px dashed var(--card-border);
+            transition: border-color 0.4s, color 0.4s;
+        }
+
+        /* ===== Пасхалка ===== */
+        .easter-egg {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 90;
+            filter: drop-shadow(2px 2px 0 var(--shadow));
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        .easter-egg:hover {
+            transform: scale(1.2) rotate(-10deg);
+        }
+
+        /* ===== Тост ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: var(--card-border);
+            color: var(--paper);
+            padding: 14px 28px;
+            border-radius: 40px;
+            font-family: 'Patrick Hand', cursive;
+            font-size: 1.1rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s;
+            z-index: 200;
+            pointer-events: none;
+            text-align: center;
+            max-width: 90vw;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ===== Адаптивность ===== */
+        @media (max-width: 780px) {
+            .main-content {
+                flex-direction: column;
+                align-items: center;
+            }
+            .info-section {
+                min-width: auto;
+                width: 100%;
+            }
+            .card {
+                padding: 20px;
+            }
+            .game-link {
+                display: flex;
+                justify-content: center;
+                width: 100%;
+            }
+            .discord-widget iframe {
+                width: 100% !important;
+                max-width: 350px;
+            }
+            .cball {
+                width: 58px;
+                height: 58px;
+            }
+            .cball::after {
+                box-shadow: 24px 0 0 -2px #fff, 24px 0 0 0 #000;
+            }
+            .cball::before {
+                box-shadow: 24px 0 0 0 #000;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            h1 .ball { animation: none; }
+            * { scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Анимированный фон -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-overlay"></div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">☀️</button>
+    <div class="easter-egg" id="easterEgg" title="Нажми на меня!">🏴‍☠️</div>
+
+    <div class="container">
+        <header>
+            <h1><span class="ball">🌍</span> RP Countries</h1>
+            <p class="subtitle">Ролевая игра в Roblox — создай свою страну и правь ею!</p>
+
+            <div class="ball-parade" id="ballParade">
+                <div class="cball cb-russia" data-country="Россия" title="Россия"></div>
+                <div class="cball cb-usa" data-country="США" title="США"><div class="canton"></div></div>
+                <div class="cball cb-germany" data-country="Германия" title="Германия"></div>
+                <div class="cball cb-france" data-country="Франция" title="Франция"></div>
+                <div class="cball cb-italy" data-country="Италия" title="Италия"></div>
+                <div class="cball cb-uk" data-country="Великобритания" title="Великобритания"></div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <section class="info-section">
+                <div class="card">
+                    <h2><span class="icon">📜</span> Об игре</h2>
+                    <p>
+                        <strong>RP Countries</strong> — это ролевая игра (Roleplay) в Roblox, где вы можете стать
+                        лидером собственной страны. Создавайте альянсы, ведите переговоры, развивайте экономику
+                        и армию, участвуйте в политических интригах и определяйте судьбу своего государства.
+                    </p>
+                    <p>
+                        Игра создана разработчиком <strong>@demon_kiruxa</strong>. Присоединяйтесь к сообществу,
+                        чтобы найти единомышленников и начать свою историю!
+                    </p>
+                    <a href="https://www.roblox.com/games/118099912909022/RP-Countries"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="game-link"
+                       id="playBtn">
+                        🎮 Играть в RP Countries
+                    </a>
+                </div>
+            </section>
+
+            <section class="discord-section">
+                <div class="card">
+                    <h2><span class="icon">💬</span> Наш Discord</h2>
+                    <div class="discord-widget">
+                        <iframe src="https://discord.com/widget?id=1546931152349040700&theme=dark"
+                                width="350"
+                                height="500"
+                                allowtransparency="true"
+                                frameborder="0"
+                                sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts">
+                        </iframe>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>© 2026 RP Countries Fan Site. Не является официальным сайтом Roblox Corporation.</p>
+            <p style="margin-top:6px; font-size:0.85rem;">Сделано с ❤️ в стиле Countryballs</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== Тема (по умолчанию тёмная) =====
+        const themeToggle = document.getElementById('themeToggle');
+        const root = document.documentElement;
+        const savedTheme = localStorage.getItem('rp-theme') || 'dark';
+
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                root.setAttribute('data-theme', 'dark');
+                document.body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+            } else {
+                root.removeAttribute('data-theme');
+                document.body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+            }
+        }
+        applyTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = root.getAttribute('data-theme') === 'dark';
+            const next = isDark ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem('rp-theme', next);
+        });
+
+        // ===== Тост =====
+        const toast = document.getElementById('toast');
+        let toastTimer;
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        }
+
+        // ===== Клик по кантриболам =====
+        const countryMessages = {
+            'Россия': '🇷🇺 Россия: «Привет, товарищ!»',
+            'США': '🇺🇸 США: «Мы приносим демократию!»',
+            'Германия': '🇩🇪 Германия: «Порядок превыше всего!»',
+            'Франция': '🇫🇷 Франция: «Ола-ла! Где мой круассан?»',
+            'Италия': '🇮🇹 Италия: «Мама миа, пицца!»',
+            'Великобритания': '🇬🇧 Великобритания: «Чаю, сэр?»'
+        };
+        document.querySelectorAll('.cball').forEach(ball => {
+            ball.addEventListener('click', () => {
+                const country = ball.dataset.country;
+                showToast(countryMessages[country] || `${country}: привет!`);
+                ball.style.transition = 'transform 0.15s';
+                ball.style.transform = 'translateY(-16px) scale(1.15)';
+                setTimeout(() => {
+                    ball.style.transform = '';
+                    ball.style.transition = '';
+                }, 200);
+            });
+        });
+
+        document.getElementById('playBtn').addEventListener('click', () => {
+            showToast('🚀 Запускаем Roblox... Удачи в RP Countries!');
+        });
+
+        // ===== Пасхалка =====
+        const easterEgg = document.getElementById('easterEgg');
+        let eggClicks = 0;
+        const eggMessages = [
+            '🏴‍☠️ Йо-хо-хо! Ты нашёл пасхалку!',
+            '🗺️ Но сокровища нет... пока что!',
+            '⚓ Все на борт! RP Countries ждёт!',
+            '🎉 Ладно, вот твоя награда — хорошее настроение!'
+        ];
+        easterEgg.addEventListener('click', () => {
+            showToast(eggMessages[eggClicks % eggMessages.length]);
+            eggClicks++;
+        });
+
+        // ===== Появление карточек =====
+        const cards = document.querySelectorAll('.card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        cards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+
+        // ===================== АНИМИРОВАННЫЙ ФОН С КАНТРИБОЛАМИ =====================
+        (function () {
+            const canvas = document.getElementById('bg-canvas');
+            const ctx = canvas.getContext('2d');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            let W, H, DPR;
+            let balls = [];
+            const BALL_COUNT = 14;
+
+            // Описание стран-мячей: цвета + тип рисунка
+            const COUNTRIES = [
+                { type: 'stripes', colors: ['#ffffff', '#0039a6', '#d52b1e'] },       // Россия
+                { type: 'stripes', colors: ['#000000', '#dd0000', '#ffce00'] },       // Германия
+                { type: 'vertical', colors: ['#002395', '#ffffff', '#ed2939'] },      // Франция
+                { type: 'vertical', colors: ['#009246', '#ffffff', '#ce2b37'] },      // Италия
+                { type: 'stripes', colors: ['#b22234', '#ffffff'] },                  // США (упрощ.)
+                { type: 'cross', colors: ['#012169', '#ffffff', '#cf142b'] },         // UK (упрощ.)
+                { type: 'stripes', colors: ['#ffda44', '#0052b4', '#d80027'] },       // Украина-подобный (жёлто-синий)
+                { type: 'vertical', colors: ['#d52b1e', '#ffce00'] },                 // Испания-подобный
+                { type: 'stripes', colors: ['#ffffff', '#d52b1e'] },                  // Польша
+                { type: 'stripes', colors: ['#0057b7', '#ffd700'] },                  // ещё жёлто-синий
+                { type: 'vertical', colors: ['#0072ce', '#ffffff', '#d52b1e'] },      // Нидерланды-подобный
+                { type: 'stripes', colors: ['#006aa7', '#fecc00'] }                   // Швеция-подобный
+            ];
+
+            function resize() {
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = W * DPR;
+                canvas.height = H * DPR;
+                canvas.style.width = W + 'px';
+                canvas.style.height = H + 'px';
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            }
+
+            function makeBall() {
+                const country = COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)];
+                const r = 22 + Math.random() * 38; // радиус 22–60
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    r,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: -0.12 - Math.random() * 0.35, // все всплывают вверх
+                    rot: (Math.random() - 0.5) * 0.5,
+                    rotSpeed: (Math.random() - 0.5) * 0.012,
+                    country,
+                    wobblePhase: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 0.01 + Math.random() * 0.02
+                };
+            }
+
+            function initBalls() {
+                balls = [];
+                for (let i = 0; i < BALL_COUNT; i++) {
+                    const b = makeBall();
+                    // распределяем по высоте, чтобы сразу заполнили экран
+                    b.y = Math.random() * H;
+                    balls.push(b);
+                }
+            }
+
+            // Отрисовка флага внутри круга
+            function drawFlag(b) {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate(b.rot);
+
+                // Обрезка по кругу
+                ctx.beginPath();
+                ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+                ctx.clip();
+
+                const c = b.country.colors;
+                const r = b.r;
+
+                if (b.country.type === 'stripes') {
+                    const n = c.length;
+                    for (let i = 0; i < n; i++) {
+                        ctx.fillStyle = c[i];
+                        ctx.fillRect(-r, -r + (i * 2 * r) / n, 2 * r, (2 * r) / n + 0.5);
+                    }
+                } else if (b.country.type === 'vertical') {
+                    const n = c.length;
+                    for (let i = 0; i < n; i++) {
+                        ctx.fillStyle = c[i];
+                        ctx.fillRect(-r + (i * 2 * r) / n, -r, (2 * r) / n + 0.5, 2 * r);
+                    }
+                } else if (b.country.type === 'cross') {
+                    ctx.fillStyle = c[0];
+                    ctx.fillRect(-r, -r, 2 * r, 2 * r);
+                    // белый крест
+                    ctx.fillStyle = c[1];
+                    ctx.fillRect(-r, -r * 0.22, 2 * r, r * 0.44);
+                    ctx.fillRect(-r * 0.22, -r, r * 0.44, 2 * r);
+                    // красный крест
+                    ctx.fillStyle = c[2];
+                    ctx.fillRect(-r, -r * 0.11, 2 * r, r * 0.22);
+                    ctx.fillRect(-r * 0.11, -r, r * 0.22, 2 * r);
+                }
+
+                // Глаза
+                const eyeOffsetX = r * 0.38;
+                const eyeY = -r * 0.18;
+                const eyeR = r * 0.26;
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+                ctx.lineWidth = Math.max(1.2, r * 0.05);
+                ctx.beginPath();
+                ctx.arc(-eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(eyeOffsetX, eyeY, eyeR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Зрачки (слегка смещены в сторону движения)
+                const pupilR = eyeR * 0.45;
+                const dx = Math.max(-1, Math.min(1, b.vx * 3)) * eyeR * 0.35;
+                const dy = Math.max(-1, Math.min(1, b.vy * 3)) * eyeR * 0.35;
+                ctx.fillStyle = '#111';
+                ctx.beginPath();
+                ctx.arc(-eyeOffsetX + dx, eyeY + dy, pupilR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(eyeOffsetX + dx, eyeY + dy, pupilR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Рот (улыбка)
+                ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+                ctx.lineWidth = Math.max(1.2, r * 0.05);
+                ctx.beginPath();
+                ctx.arc(0, r * 0.18, r * 0.28, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.stroke();
+
+                ctx.restore();
+
+                // Обводка мяча поверх
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+                ctx.lineWidth = Math.max(1.5, b.r * 0.06);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function step() {
+                ctx.clearRect(0, 0, W, H);
+
+                for (const b of balls) {
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.rot += b.rotSpeed;
+                    b.wobblePhase += b.wobbleSpeed;
+
+                    // Лёгкое покачивание по X
+                    b.x += Math.sin(b.wobblePhase) * 0.25;
+
+                    // Если улетел вверх или за край — перерождаем снизу
+                    if (b.y + b.r < -20) {
+                        b.y = H + b.r + 20;
+                        b.x = Math.random() * W;
+                    }
+                    if (b.x + b.r < -20) b.x = W + b.r;
+                    if (b.x - b.r > W + 20) b.x = -b.r;
+
+                    drawFlag(b);
+                }
+
+                if (!reduceMotion) requestAnimationFrame(step);
+            }
+
+            resize();
+            initBalls();
+
+            if (reduceMotion) {
+                step(); // статичный кадр
+            } else {
+                requestAnimationFrame(step);
+            }
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    resize();
+                    initBalls();
+                }, 200);
+            });
+
+            // Пауза, когда вкладка неактивна (экономия ресурсов)
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    // просто ничего — requestAnimationFrame сам останавливается
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
